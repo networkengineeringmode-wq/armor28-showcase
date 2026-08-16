@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armor 28 Field Rig — Build Log</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap');
+
+:root{
+  --void: #0a0a0c;
+  --panel: #131316;
+  --panel2: #1a1a1f;
+  --line: #26262c;
+  --text: #e8e6e1;
+  --text-dim: #8a8a92;
+  --text-faint: #55555e;
+  --signal: #4ff0d8;
+  --amber: #f0b429;
+  --thermal: #c2410c;
+  --ok: #7ee787;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior: smooth; }
+
+body{
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+}
+
+::selection{ background: var(--signal); color: var(--void); }
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{ width: 10px; height: 10px; }
+::-webkit-scrollbar-track{ background: var(--void); }
+::-webkit-scrollbar-thumb{ background: var(--line); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--signal); }
+
+/* ============ TOP BAR ============ */
+.topbar{
+  position: sticky; top:0; z-index: 100;
+  background: rgba(10,10,12,0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand{
+  font-family:'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  display:flex; align-items:center; gap:10px;
+  white-space: nowrap;
+}
+.brand .dot{ width:8px; height:8px; border-radius:50%; background: var(--signal); box-shadow: 0 0 8px var(--signal); }
+
+.search-wrap{
+  flex: 1; min-width: 200px; max-width: 420px;
+  position: relative;
+}
+.search-wrap input{
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 9px 14px 9px 32px;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus{ border-color: var(--signal); }
+.search-wrap::before{
+  content: "⌕";
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-faint);
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.stats-inline{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.stats-inline b{ color: var(--amber); }
+
+/* ============ HERO ============ */
+.hero{
+  padding: 64px 24px 40px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 700px 300px at 50% 0%, rgba(194,65,12,0.12), transparent 70%);
+}
+.hero-eyebrow{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin-bottom: 18px;
+}
+.hero h1{
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 48px);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+.hero h1 span{ color: var(--amber); }
+.hero p{
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ============ CATEGORY NAV ============ */
+.catnav{
+  position: sticky; top: 61px; z-index: 90;
+  background: rgba(10,10,12,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 24px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.catnav::-webkit-scrollbar{ display:none; }
+.catnav button{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  padding: 7px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.catnav button:hover{ border-color: var(--signal); color: var(--text); }
+.catnav button.active{ background: var(--signal); border-color: var(--signal); color: var(--void); font-weight: 600; }
+
+/* ============ MAIN LAYOUT ============ */
+.wrap{ max-width: 980px; margin: 0 auto; padding: 40px 24px 100px; }
+
+.section{ margin-bottom: 56px; scroll-margin-top: 130px; }
+.section-head{
+  display:flex; align-items: baseline; gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.section-head .icon{ font-size: 20px; }
+.section-head h2{
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.section-head .count{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-left: auto;
+}
+
+/* ============ TOOL CARD ============ */
+.tool{
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.tool.hidden{ display: none; }
+.tool:hover{ border-color: #3a3a42; }
+
+.tool-head{
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.tool-head .chevron{
+  font-family: monospace;
+  color: var(--text-faint);
+  transition: transform 0.2s;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.tool.open .tool-head .chevron{ transform: rotate(90deg); color: var(--signal); }
+
+.tool-name{
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+.tool-tag{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-faint);
+  margin-left: 4px;
+}
+.tool-onelin{
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-left: auto;
+  text-align: right;
+  padding-left: 12px;
+  display: none;
+}
+@media(min-width: 720px){ .tool-onelin{ display:block; } }
+
+.tool-body{
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+}
+.tool.open .tool-body{ max-height: 600px; }
+
+.tool-body-inner{
+  padding: 0 18px 18px 44px;
+}
+.tool-desc{
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.tool-cmd{
+  background: #060608;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--ok);
+  position: relative;
+  overflow-x: auto;
+  white-space: pre;
+}
+.tool-cmd::before{
+  content: "$ ";
+  color: var(--signal);
+}
+.copy-btn{
+  position: absolute; top: 8px; right: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.copy-btn:hover{ color: var(--signal); border-color: var(--signal); }
+.cmd-wrap{ position: relative; margin-bottom: 8px; }
+
+.field-use{
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(240,180,41,0.06);
+  border-left: 2px solid var(--amber);
+  border-radius: 0 4px 4px 0;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.field-use b{ color: var(--amber); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; text-transform:uppercase; display:block; margin-bottom:4px; }
+
+/* ============ FOOTER ============ */
+.footer{
+  text-align: center;
+  padding: 40px 24px;
+  border-top: 1px solid var(--line);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+}
+
+/* ============ NO RESULTS ============ */
+.no-results{
+  text-align:center;
+  padding: 60px 20px;
+  color: var(--text-faint);
+  font-family:'JetBrains Mono', monospace;
+  font-size: 13px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> ARMOR 28 // BUILD LOG</div>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search tools, commands, categories...">
+  </div>
+  <div class="stats-inline"><b id="visibleCount">0</b> / <b id="totalCount">0</b> tools shown</div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Field Computing Rig — Ulefone Armor 28 Ultra</div>
+  <h1>Everything Installed.<br>Every Command. <span>Every Reason Why.</span></h1>
+  <p>A full record of what's running on this phone — what each program does, the exact command that put it there, and how it actually gets used in the field. Click any tool to expand it.</p>
+</div>
+
+<div class="catnav" id="catNav"></div>
+
+<div class="wrap" id="mainContent"></div>
+
+<div class="no-results" id="noResults">No tools match "<span id="noResultsQuery"></span>"</div>
+
+<div class="footer">BUILT ON TERMUX + PROOT-DISTRO UBUNTU // MAWUSHENI, EASTERN CAPE // WILD COAST SOUTH AFRICA</div>
+
+<script>
+const DATA = [
+  {
+    id: "field",
+    icon: "🌡️",
+    title: "Field Use — Thermal Camera",
+    tools: [
+      {
+        name: "Livestock Inflammation Check",
+        tag: "thermal",
+        onelin: "Spot infection before it's visible",
+        desc: "Point the phone's thermal camera at a cow or sheep. Inflamed or infected tissue runs hotter than surrounding skin, so it glows brighter on the thermal overlay — often visible days before any outward sign like swelling or limping shows up.",
+        cmd: "No install — built-in thermal camera app",
+        field: "Walk the herd each morning, scan udders and legs, catch mastitis or infection early instead of after it's already visible."
+      },
+      {
+        name: "PCB / Electronics Fault-Finding",
+        tag: "thermal",
+        onelin: "Find the overheating component",
+        desc: "A failing resistor, capacitor, or chip almost always runs hotter than its neighbours before it dies completely. Scanning a live circuit board with the thermal camera shows exactly which component is drawing too much current or shorting.",
+        cmd: "No install — built-in thermal camera app",
+        field: "Power up the board, let it run for a minute, scan it with thermal — the fault usually lights up as a bright spot against a cooler board."
+      },
+      {
+        name: "JoJo Tank Water Level",
+        tag: "thermal",
+        onelin: "See the waterline from outside",
+        desc: "Water inside a tank holds temperature differently than the empty air space above it. Thermal imaging shows a clear horizontal line where the two meet — giving you the fill level without climbing up or tapping the tank.",
+        cmd: "No install — built-in thermal camera app",
+        field: "Scan the tank wall from a few metres away, especially early morning or evening when the temperature difference between water and air is most pronounced."
+      },
+      {
+        name: "Night Surveillance + Temp Alarm",
+        tag: "thermal",
+        onelin: "See body heat in total darkness",
+        desc: "Thermal imaging doesn't need any light source — it sees heat, not light. A person or animal shows up clearly against a cool background even on a pitch-black night, and a temperature-threshold alarm can flag movement automatically.",
+        cmd: "No install — built-in thermal camera app + alarm feature",
+        field: "Mount or hold the phone facing a gate, fence line, or yard at night — set an alert threshold so unexpected body heat triggers a notification."
+      }
+    ]
+  },
+  {
+    id: "desktop",
+    icon: "🖥️",
+    title: "Desktop & GUI",
+    tools: [
+      {
+        name: "Ubuntu (proot-distro)",
+        tag: "core",
+        onelin: "Full Linux OS inside Termux",
+        desc: "A complete Ubuntu filesystem running inside Termux via proot — no root required, no bootloader unlock. This is the foundation everything else in the dev/desktop stack sits on top of.",
+        cmd: "pkg install proot-distro\nproot-distro install ubuntu",
+        field: null
+      },
+      {
+        name: "XFCE4 Desktop + VNC",
+        tag: "core",
+        onelin: "Real windows, real desktop, over VNC",
+        desc: "A lightweight but fully-featured desktop environment, accessed by connecting a VNC viewer app to a local port. Gives you a real file manager, panel, application menu, and multiple windows — not just a terminal.",
+        cmd: "apt install -y xfce4 xfce4-goodies tigervnc-standalone-server\nvncserver :1 -geometry 1280x720 -depth 24",
+        field: "Used for anything that needs a real GUI — GIMP, LibreOffice, Thunar file manager, browser sessions."
+      },
+      {
+        name: "Custom `desktop` launcher",
+        tag: "custom",
+        onelin: "One command starts VNC + XFCE",
+        desc: "A wrapper script that checks if VNC/XFCE are already running, starts them if not, and prints the connection details — so starting the full desktop is a single word instead of three separate commands.",
+        cmd: "desktop",
+        field: null
+      },
+      {
+        name: "Chromium / Firefox",
+        tag: "browser",
+        onelin: "Full desktop browsers",
+        desc: "Full desktop-grade browsers running inside the Linux environment — not the mobile Android browser. Needed for anything that requires desktop rendering, browser extensions, or heavier web apps.",
+        cmd: "apt install -y chromium-browser firefox",
+        field: null
+      },
+      {
+        name: "FreeCAD",
+        tag: "cad",
+        onelin: "Parametric 3D CAD",
+        desc: "Full parametric CAD software, used here for designing a custom phone shell model. Runs through the desktop environment like any other GUI app.",
+        cmd: "apt install -y freecad",
+        field: "Designing a custom protective shell for the Armor 28 itself."
+      }
+    ]
+  },
+  {
+    id: "dev",
+    icon: "⌨️",
+    title: "Dev Toolchains",
+    tools: [
+      { name: "Python (full)", tag: "language", onelin: "Scripting, data, automation", desc: "Complete Python install with pip and dev headers — used for everything from quick scripts to the local AI tooling.", cmd: "apt install -y python3-full python3-pip python3-dev", field: null },
+      { name: "Node.js + npm", tag: "language", onelin: "JavaScript runtime + package manager", desc: "JavaScript/TypeScript runtime for web tooling, CLI utilities, and the Claude Code CLI itself.", cmd: "apt install -y nodejs npm", field: null },
+      { name: "Go", tag: "language", onelin: "Compiled systems language", desc: "Go toolchain for compiling standalone binaries — fast builds, single-file executables.", cmd: "apt install -y golang", field: null },
+      { name: "Rust + Cargo", tag: "language", onelin: "Compiled, memory-safe systems language", desc: "Rust toolchain, used both directly and to build several of the CLI utilities below from source via Cargo.", cmd: "apt install -y rustc cargo", field: null },
+      { name: "PHP + Ruby + R", tag: "language", onelin: "Additional scripting/stat languages", desc: "Rounds out the language stack — PHP for web scripting, Ruby for general scripting, R for statistical work.", cmd: "apt install -y php php-cli ruby-full r-base", field: null },
+      { name: "GCC / G++ / Clang / LLVM", tag: "compiler", onelin: "C/C++ compilers, two toolchains", desc: "Two separate C/C++ compiler toolchains (GNU and LLVM/Clang), plus GDB and LLDB debuggers — for compiling anything from source.", cmd: "apt install -y build-essential gcc g++ gdb clang llvm lldb", field: null },
+      { name: "OpenJDK 21", tag: "language", onelin: "Java runtime + compiler", desc: "Java development kit, for anything Java-based.", cmd: "apt install -y openjdk-21-jdk", field: null },
+      { name: "VS Code", tag: "editor", onelin: "Full desktop code editor", desc: "Full Visual Studio Code, installed via Microsoft's own repo, with extensions for Python, Prettier, ESLint, GitLens, Docker, and YAML.", cmd: "apt install -y code\ncode --install-extension ms-python.python\ncode --install-extension esbenp.prettier-vscode", field: null },
+      { name: "ripgrep / fd / bat / exa", tag: "cli", onelin: "Faster grep, find, cat, ls", desc: "Modern Rust-based replacements for classic Unix tools — much faster searching and nicer output formatting.", cmd: "cargo install ripgrep fd-find bat exa", field: null }
+    ]
+  },
+  {
+    id: "ai",
+    icon: "🧠",
+    title: "AI & LLM (Offline)",
+    tools: [
+      { name: "llama.cpp server", tag: "core", onelin: "Local LLM inference engine", desc: "Runs language models (Qwen2.5-1.5B primary) fully offline, no internet or cloud API needed. This is the engine behind the rest of the AI tools below.", cmd: "llama", field: "A private AI assistant that keeps working with zero signal — useful anywhere along the Wild Coast where connectivity drops out." },
+      { name: "lchat — chat + memory", tag: "custom", onelin: "Persistent-memory chat wrapper", desc: "A wrapper around llama.cpp that adds conversation memory, so the local assistant remembers context between sessions instead of starting fresh each time.", cmd: "lchat", field: null },
+      { name: "Think engine", tag: "custom", onelin: "Searches a personal knowledge base", desc: "Injects content from a personal ~/kb/ knowledge-base directory into model context, so answers can draw on notes and documents you've built up over time.", cmd: "think", field: null },
+      { name: "AO Assistant / COGOPP", tag: "custom", onelin: "Custom AI personas", desc: "Two custom-configured AI personas built on the local model stack, each tuned for a different kind of interaction.", cmd: "ao\ncogopp", field: null },
+      { name: "Claude Code CLI", tag: "cloud", onelin: "Agentic coding assistant", desc: "Anthropic's coding-focused CLI tool, for when a task needs a more capable cloud model rather than the lightweight local one.", cmd: "npm install -g @anthropic-ai/claude-code", field: null },
+      { name: "LifeCompanion (LC)", tag: "custom", onelin: "CLI productivity tracker", desc: "A post-apocalyptic-themed CLI productivity tracker with hour-aware knowledge delivery, streak tracking, LLM-generated prompts, and voice input via faster_whisper.", cmd: "lc", field: "Daily check-ins and reflective prompts — described as genuinely helpful during the day and especially useful winding down before sleep." }
+    ]
+  },
+  {
+    id: "radio",
+    icon: "📡",
+    title: "Amateur Radio & SDR",
+    tools: [
+      { name: "CHIRP", tag: "core", onelin: "Radio programming software", desc: "Programs handheld/mobile ham radios directly from the computer instead of fiddling with tiny buttons on the radio itself.", cmd: "apt install -y chirp", field: null },
+      { name: "WSJT-X", tag: "core", onelin: "FT8/FT4 weak-signal digital modes", desc: "The current standard for weak-signal digital ham radio work — FT8 and FT4 modes can complete contacts with signals too weak to hear by ear.", cmd: "apt install -y wsjtx", field: "Ready the moment an SDR dongle or radio interface gets connected." },
+      { name: "FLDIGI suite", tag: "core", onelin: "PSK31, RTTY, rig control, forms", desc: "FLDIGI (digital modes), FLRIG (rig control), FLMSG (message forms), FLAMP (file transfer over radio) — a complete digital-mode operating suite.", cmd: "apt install -y fldigi flrig flmsg flamp", field: null },
+      { name: "GQRX-SDR / CubicSDR", tag: "core", onelin: "SDR receiver software", desc: "Software-defined radio receivers — tune, demodulate, and record real radio spectrum once an RTL-SDR or similar dongle is plugged in.", cmd: "apt install -y gqrx-sdr cubicsdr", field: null },
+      { name: "Gpredict", tag: "tracking", onelin: "Satellite tracking", desc: "Tracks amateur radio satellites in real time, for working satellite passes.", cmd: "apt install -y gpredict", field: null },
+      { name: "Xastir / Direwolf", tag: "aprs", onelin: "APRS mapping + software TNC", desc: "Automatic Packet Reporting System — real-time position/status tracking over radio, with Direwolf acting as the software modem (TNC).", cmd: "apt install -y xastir direwolf", field: null },
+      { name: "QSSTV", tag: "core", onelin: "Slow-scan TV over radio", desc: "Send and receive images over radio using slow-scan television protocols.", cmd: "apt install -y qsstv", field: null },
+      { name: "Termux Radio Deck", tag: "custom", onelin: "33-station internet radio menu", desc: "A custom-built CLI internet radio player — \"Wild Coast Signal Bureau\" — with a curated 33-station list spanning jazz, ambient, world news, and more, plus search and recording. Published on GitHub.", cmd: "lnx  →  (Radio Deck menu)", field: null }
+    ]
+  },
+  {
+    id: "creative",
+    icon: "🎨",
+    title: "Creative & Media",
+    tools: [
+      { name: "GIMP + G'MIC", tag: "image", onelin: "Full photo editor", desc: "Full-featured raster image editor, with the G'MIC plugin suite for advanced filters and effects.", cmd: "apt install -y gimp gmic", field: null },
+      { name: "Inkscape", tag: "image", onelin: "Vector graphics editor", desc: "Vector illustration and design software, Adobe Illustrator equivalent.", cmd: "apt install -y inkscape", field: null },
+      { name: "Blender", tag: "3d", onelin: "3D modelling, animation, rendering", desc: "Full 3D creation suite — modelling, sculpting, animation, and rendering.", cmd: "apt install -y blender", field: null },
+      { name: "Krita / darktable / RawTherapee", tag: "image", onelin: "Painting + RAW photo processing", desc: "Krita for digital painting, darktable and RawTherapee as two alternative RAW photo processors.", cmd: "apt install -y krita darktable rawtherapee", field: null },
+      { name: "digiKam + showfoto", tag: "image", onelin: "Photo management + editing", desc: "Photo library management with tagging, plus a standalone image editor (showfoto).", cmd: "apt install -y digikam showfoto", field: null },
+      { name: "Hugin", tag: "image", onelin: "Panorama stitching", desc: "Stitches multiple photos into a single wide panorama.", cmd: "apt install -y hugin", field: null },
+      { name: "VLC / OBS Studio", tag: "video", onelin: "Media player + screen/stream recording", desc: "VLC plays virtually any video/audio format. OBS Studio handles screen recording and live streaming.", cmd: "apt install -y vlc obs-studio", field: null },
+      { name: "Strawberry", tag: "audio", onelin: "Music player + internet radio", desc: "Music library player with built-in internet radio streaming support — pre-loaded with SomaFM and Radio Paradise stations.", cmd: "apt install -y strawberry", field: null }
+    ]
+  },
+  {
+    id: "office",
+    icon: "📄",
+    title: "Office & Publishing",
+    tools: [
+      { name: "LibreOffice", tag: "office", onelin: "Full office suite", desc: "Complete document/spreadsheet/presentation suite, Microsoft Office equivalent.", cmd: "apt install -y libreoffice", field: null },
+      { name: "TeX Live (full)", tag: "publishing", onelin: "Professional LaTeX typesetting", desc: "Complete LaTeX distribution for producing publication-quality PDFs from plain-text markup — papers, reports, books, CVs. Includes language packs, science, and publisher templates.", cmd: "apt install -y texlive-full texlive-lang-all texlive-science texlive-publishers biber", field: null },
+      { name: "ImageMagick / GraphicsMagick", tag: "cli", onelin: "Batch image processing", desc: "Command-line tools for resizing, converting, and batch-processing large numbers of images at once.", cmd: "apt install -y imagemagick graphicsmagick", field: null },
+      { name: "exiftool", tag: "cli", onelin: "Read/edit photo metadata", desc: "Reads, edits, and strips EXIF metadata (camera info, GPS tags, timestamps) from photos.", cmd: "apt install -y libimage-exiftool-perl", field: null }
+    ]
+  },
+  {
+    id: "network",
+    icon: "🌐",
+    title: "Networking & Security",
+    tools: [
+      { name: "Wireshark", tag: "core", onelin: "Deep packet analysis", desc: "Captures and inspects network traffic at the packet level — the standard tool for network diagnostics and analysis.", cmd: "apt install -y wireshark", field: null },
+      { name: "nmap", tag: "core", onelin: "Network/port scanning", desc: "Scans networks and hosts to discover open ports and running services.", cmd: "apt install -y nmap", field: null },
+      { name: "Custom network commands", tag: "custom", onelin: "One-word network diagnostics", desc: "A full set of shortcuts covering IP/geo lookup, port scanning, traceroute, DNS lookup, Wi-Fi scan/info, download speed test, SSH server/client, packet capture, and active connections.", cmd: "ipi · ports · pingt · tracert · dns\nwifiscan · dlspeed · sshdstart · cap · netcon", field: null }
+    ]
+  },
+  {
+    id: "data",
+    icon: "🗄️",
+    title: "Databases & Virtualization",
+    tools: [
+      { name: "PostgreSQL 18", tag: "database", onelin: "Relational database", desc: "Full PostgreSQL server install, for structured data storage.", cmd: "apt install -y postgresql", field: null },
+      { name: "MySQL 8.4", tag: "database", onelin: "Relational database", desc: "MySQL server, the alternative relational database engine.", cmd: "apt install -y mysql-server", field: null },
+      { name: "QEMU + virt-manager", tag: "virtualization", onelin: "Run other operating systems", desc: "Hardware emulation and a GUI for managing virtual machines inside the Linux environment.", cmd: "apt install -y qemu-system-arm virt-manager", field: null }
+    ]
+  },
+  {
+    id: "ocr",
+    icon: "🔎",
+    title: "OCR & Document Search",
+    tools: [
+      { name: "Tesseract OCR", tag: "core", onelin: "Text recognition, 8 languages", desc: "Extracts text from scanned images/photos, configured for English plus Russian, Afrikaans, French, German, Spanish, Portuguese, and Arabic.", cmd: "apt install -y tesseract-ocr", field: null },
+      { name: "Custom OCR commands", tag: "custom", onelin: "Quick-scan shortcuts", desc: "One-word shortcuts for fast OCR jobs, with a menu-driven option for more control.", cmd: "ocr\nocrfast\nocrmenu", field: null },
+      { name: "docsearch", tag: "custom", onelin: "Search PDFs/DOCX/TXT for terms", desc: "Searches across your document library for specific terms, regardless of file format.", cmd: "docsearch", field: null }
+    ]
+  },
+  {
+    id: "storage",
+    icon: "💾",
+    title: "Storage & File Management",
+    tools: [
+      { name: "SD card bind-mount", tag: "custom", onelin: "External storage inside Linux", desc: "Binds the removable SD card directly into the Ubuntu filesystem, so files on the card are accessible from the full Linux desktop and terminal, not just Android's own file browser.", cmd: "ub  (custom launcher, bind pre-configured)", field: null },
+      { name: "rclone (gdrive + gvg remotes)", tag: "sync", onelin: "Cloud sync", desc: "Syncs local folders to Google Drive and a separate GvG remote, configured for reliable one-way and two-way syncs.", cmd: "gvgsync\ngvgsync2\nrclonels", field: null },
+      { name: "Custom file-sorting scripts", tag: "custom", onelin: "Auto-organize downloads", desc: "Automated sorting for AVOOVA documents, general phone files, and Telegram downloads, plus a duplicate scanner and a tagging system (wcf).", cmd: "sortavoova\nsortphone\nsorttg\nsweep", field: null }
+    ]
+  },
+  {
+    id: "monitor",
+    icon: "📊",
+    title: "Monitoring & System",
+    tools: [
+      { name: "Battery monitor/plotter/recorder", tag: "custom", onelin: "Track battery health over time", desc: "Logs battery data and plots it, for tracking degradation or usage patterns over time.", cmd: "bmon\nbplot\nbrec", field: null },
+      { name: "System health + snapshot", tag: "custom", onelin: "One-command diagnostics", desc: "Runs a full system health check or saves a snapshot of current system state for later comparison.", cmd: "health\nsnapshot", field: null },
+      { name: "htop / btop / tmux", tag: "cli", onelin: "Process monitors + terminal multiplexer", desc: "Real-time process/resource monitors, plus tmux for running multiple terminal sessions in one window.", cmd: "apt install -y htop btop tmux", field: null }
+    ]
+  },
+  {
+    id: "fringe",
+    icon: "✨",
+    title: "Fringe & Novelty",
+    tools: [
+      { name: "cmatrix / cool-retro-term", tag: "novelty", onelin: "Matrix screensaver, CRT terminal look", desc: "cmatrix renders the classic falling-code Matrix effect; cool-retro-term makes any terminal look like an old CRT monitor.", cmd: "apt install -y cmatrix cool-retro-term", field: null },
+      { name: "cowsay / sl / lolcat / figlet", tag: "novelty", onelin: "Terminal jokes", desc: "Classic Unix novelty tools — an ASCII cow that says things, a train that runs across your screen if you mistype `ls`, rainbow-coloured text, and giant ASCII-art text banners.", cmd: "apt install -y cowsay sl lolcat figlet", field: null },
+      { name: "0ad / SuperTuxKart / Neverball", tag: "games", onelin: "Full playable games", desc: "Genuinely full 3D/2D games running natively — a real-time strategy game, a kart racer, and a rolling-ball puzzle game.", cmd: "apt install -y 0ad supertuxkart neverball", field: null }
+    ]
+  }
+];
+
+// ---------- BUILD DOM ----------
+const nav = document.getElementById('catNav');
+const content = document.getElementById('mainContent');
+let allBtn = document.createElement('button');
+allBtn.textContent = 'All'; allBtn.className='active'; allBtn.dataset.cat='all';
+nav.appendChild(allBtn);
+
+DATA.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.textContent = cat.icon + ' ' + cat.title;
+  btn.dataset.cat = cat.id;
+  nav.appendChild(btn);
+
+  const section = document.createElement('div');
+  section.className = 'section';
+  section.id = 'sec-' + cat.id;
+  section.dataset.cat = cat.id;
+
+  section.innerHTML = `<div class="section-head">
+    <span class="icon">${cat.icon}</span>
+    <h2>${cat.title}</h2>
+    <span class="count">${cat.tools.length} tool${cat.tools.length>1?'s':''}</span>
+  </div>`;
+
+  cat.tools.forEach((tool, i) => {
+    const el = document.createElement('div');
+    el.className = 'tool';
+    el.dataset.search = (tool.name + ' ' + tool.tag + ' ' + tool.onelin + ' ' + tool.desc).toLowerCase();
+
+    const cmdLines = tool.cmd.split('\n').filter(l=>l.trim());
+    const cmdHtml = cmdLines.map(line => `
+      <div class="cmd-wrap">
+        <div class="tool-cmd">${escapeHtml(line)}</div>
+        <button class="copy-btn" onclick="copyCmd(this, '${escapeAttr(line)}')">copy</button>
+      </div>`).join('');
+
+    el.innerHTML = `
+      <div class="tool-head" onclick="toggleTool(this)">
+        <span class="chevron">▶</span>
+        <span class="tool-name">${tool.name}</span>
+        <span class="tool-tag">#${tool.tag}</span>
+        <span class="tool-onelin">${tool.onelin}</span>
+      </div>
+      <div class="tool-body">
+        <div class="tool-body-inner">
+          <div class="tool-desc">${tool.desc}</div>
+          ${cmdHtml}
+          ${tool.field ? `<div class="field-use"><b>Field use</b>${tool.field}</div>` : ''}
+        </div>
+      </div>
+    `;
+    section.appendChild(el);
+  });
+
+  content.appendChild(section);
+});
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s){ return s.replace(/'/g, "\\'"); }
+
+function toggleTool(headEl){
+  headEl.parentElement.classList.toggle('open');
+}
+
+function copyCmd(btn, text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const orig = btn.textContent;
+    btn.textContent = 'copied';
+    setTimeout(()=>{ btn.textContent = orig; }, 1200);
+  });
+}
+
+// ---------- CATEGORY NAV ----------
+nav.addEventListener('click', (e)=>{
+  if(e.target.tagName !== 'BUTTON') return;
+  [...nav.children].forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  const cat = e.target.dataset.cat;
+  document.getElementById('searchInput').value = '';
+  filterAll();
+  if(cat !== 'all'){
+    document.getElementById('sec-'+cat).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+
+// ---------- SEARCH ----------
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', filterAll);
+
+function filterAll(){
+  const q = searchInput.value.trim().toLowerCase();
+  const activeCat = nav.querySelector('button.active')?.dataset.cat || 'all';
+  let visible = 0;
+  let total = 0;
+
+  document.querySelectorAll('.section').forEach(section=>{
+    const catMatch = activeCat === 'all' || section.dataset.cat === activeCat;
+    let sectionHasVisible = false;
+
+    section.querySelectorAll('.tool').forEach(tool=>{
+      total++;
+      const searchMatch = !q || tool.dataset.search.includes(q);
+      const show = catMatch && searchMatch;
+      tool.classList.toggle('hidden', !show);
+      if(show){ visible++; sectionHasVisible = true; }
+    });
+
+    section.style.display = sectionHasVisible ? '' : 'none';
+  });
+
+  document.getElementById('visibleCount').textContent = visible;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+  document.getElementById('noResultsQuery').textContent = q;
+}
+
+filterAll();
+</script>
+</body>
+</html>
